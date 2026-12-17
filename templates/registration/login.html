@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Kirish{% endblock %}
+{% block content %}
+    <section class="glass-panel auth-wrapper">
+        <div class="auth-header">
+            <div class="auth-icon">🔐</div>
+            <h1>Tizimga kirish</h1>
+            <p class="auth-subtitle">Kabinetga kirish uchun ma'lumotlaringizni kiriting</p>
+        </div>
+
+        {% if form.errors %}
+            <div class="alert-error">Username yoki parol noto'g'ri.</div>
+        {% endif %}
+
+        <form method="post" class="glass-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <!-- @login_required dan kelgan bo'lsa, shu sahifaga qaytaradi -->
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="glass-btn btn-full">Kirish</button>
+        </form>
+
+        <div class="auth-footer">
+            Akkaunt yo'qmi? <a href="{% url 'register' %}">Ro'yxatdan o'tish</a>
+        </div>
+    </section>
+{% endblock %}
