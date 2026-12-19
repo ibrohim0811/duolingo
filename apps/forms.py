@@ -57,3 +57,38 @@ class LoginForm(forms.Form):
             cleaned_data["user"] = user
 
         return cleaned_data
+
+
+
+from django import forms
+from django.forms import inlineformset_factory
+
+from .models import Category, Product, ProductImage
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name", "slug"]
+
+
+class ProductForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = ["category", "title", "price", "is_active"]
+
+
+class ProductImageForm(forms.ModelForm):
+    class Meta:
+        model = ProductImage
+        fields = ["image", "alt_text", "is_main", "sort_order"]
+
+
+# Product -> ProductImage (ForeignKey) uchun inline formset
+ProductImageFormSet = inlineformset_factory(
+    parent_model=Product,
+    model=ProductImage,
+    form=ProductImageForm,
+    extra=2,          # boshlang'ich bo'sh rasm formalari soni
+    can_delete=True,  # mavjud rasmni o'chirish checkbox'i
+)

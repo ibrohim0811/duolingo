@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }}{% endblock %}
+
+{% block content %}
+<style>
+    .back-row {
+        margin-bottom: 18px;
+    }
+
+    .detail-card {
+        padding: 32px;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 32px;
+        align-items: start;
+    }
+
+    .gallery-main {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid var(--glass-border-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+    }
+
+    .gallery-main img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .gallery-thumbs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .thumb-btn {
+        padding: 0;
+        width: 72px;
+        height: 72px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid transparent;
+        background: rgba(255, 255, 255, 0.06);
+        cursor: pointer;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .thumb-btn:hover,
+    .thumb-btn.active {
+        border-color: var(--accent-1);
+        transform: translateY(-2px);
+    }
+
+    .thumb-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .detail-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .detail-cat {
+        padding: 6px 14px;
+        border-radius: var(--radius-pill);
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(125, 211, 252, 0.35);
+        color: #bae6fd;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .detail-status {
+        padding: 6px 14px;
+        border-radius: var(--radius-pill);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .detail-status.active {
+        background: var(--success-bg);
+        border: 1px solid var(--success-border);
+        color: #a7f3d0;
+    }
+
+    .detail-status.inactive {
+        background: var(--danger-bg);
+        border: 1px solid var(--danger-border);
+        color: var(--danger-text);
+    }
+
+    .detail-title {
+        font-size: clamp(1.65rem, 3vw, 2.2rem);
+        font-weight: 800;
+        margin-bottom: 12px;
+        color: var(--text-primary);
+    }
+
+    .detail-price {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #7dd3fc;
+        margin-bottom: 22px;
+    }
+
+    .detail-info-list {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 28px;
+    }
+
+    .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+        .detail-card {
+            padding: 22px 18px;
+        }
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="back-row">
+    <a href="{% url 'product_list' %}" class="glass-btn glass-btn-secondary glass-btn-sm">← Katalogga qaytish</a>
+</div>
+
+<section class="glass-panel detail-card">
+    <div class="detail-grid">
+        <div>
+            {% with images=product.images.all %}
+                <div class="gallery-main">
+                    {% if images %}
+                        <img id="mainProductImg" src="{{ images.0.image.url }}" alt="{{ images.0.alt_text|default:product.title }}">
+                    {% else %}
+                        <div style="text-align:center; color:var(--text-muted);">
+                            <div style="font-size:3rem; margin-bottom:6px;">🛍️</div>
+                            <div>Rasm yuklanmagan</div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if images|length > 1 %}
+                    <div class="gallery-thumbs">
+                        {% for img in images %}
+                            <button
+                                type="button"
+                                class="thumb-btn {% if forloop.first %}active{% endif %}"
+                                onclick="selectProductImage(this, '{{ img.image.url }}', '{{ img.alt_text|default:product.title|escapejs }}')"
+                            >
+                                <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.title }}">
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <div>
+            <div class="detail-meta">
+                <a href="{% url 'product_list' %}?category={{ product.category.slug }}" class="detail-cat">
+                    {{ product.category.name }}
+                </a>
+                {% if product.is_active %}
+                    <span class="detail-status active">● Faol</span>
+                {% else %}
+                    <span class="detail-status inactive">● Nofaol</span>
+                {% endif %}
+            </div>
+
+            <h1 class="detail-title">{{ product.title }}</h1>
+            <div class="detail-price">{{ product.price }} so'm</div>
+
+            <div class="detail-info-list">
+                <div class="info-tile">
+                    <span class="info-label">Kategoriya</span>
+                    <span class="info-value">{{ product.category.name }}</span>
+                </div>
+                <div class="info-tile">
+                    <span class="info-label">Qo'shilgan sana</span>
+                    <span class="info-value">{{ product.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <div class="info-tile">
+                    <span class="info-label">Rasmlar soni</span>
+                    <span class="info-value">{{ product.images.count }} ta</span>
+                </div>
+            </div>
+
+            <div class="detail-actions">
+                <a href="{% url 'product_update' product.pk %}" class="glass-btn">Tahrirlash</a>
+                <a href="{% url 'product_delete' product.pk %}" class="glass-btn glass-btn-danger">O'chirish</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function selectProductImage(btn, src, alt) {
+        var mainImg = document.getElementById("mainProductImg");
+        if (mainImg) {
+            mainImg.src = src;
+            mainImg.alt = alt;
+        }
+        document.querySelectorAll(".thumb-btn").forEach(function (el) {
+            el.classList.remove("active");
+        });
+        btn.classList.add("active");
+    }
+</script>
+{% endblock %}

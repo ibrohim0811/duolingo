@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}O'chirish: {{ product.title }}{% endblock %}
+
+{% block content %}
+<section class="glass-panel auth-wrapper" style="max-width:520px; text-align:center;">
+    <div class="auth-header">
+        <div class="auth-icon" style="background:linear-gradient(135deg, rgba(244,63,94,0.35), rgba(251,113,133,0.28));">🗑️</div>
+        <h1>Mahsulotni o'chirish</h1>
+        <p class="auth-subtitle">Bu amalni ortga qaytarib bo'lmaydi</p>
+    </div>
+
+    <p style="margin-bottom:26px;">
+        Haqiqatan ham <strong style="color:var(--text-primary);">"{{ product.title }}"</strong> mahsulotini o'chirmoqchimisiz?
+    </p>
+
+    <form method="post" style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+        {% csrf_token %}
+        <button type="submit" class="glass-btn glass-btn-danger">Ha, o'chirish</button>
+        <a href="{% url 'product_detail' product.pk %}" class="glass-btn glass-btn-secondary">Bekor qilish</a>
+    </form>
+</section>
+{% endblock %}
