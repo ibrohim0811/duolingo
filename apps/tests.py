@@ -2,7 +2,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Category, Product, Users
+from .models import Cart, Category, Product, Users
 
 
 class ShopAndSecurityTests(TestCase):
@@ -13,6 +13,8 @@ class ShopAndSecurityTests(TestCase):
             category=self.category,
             title="Smartfon X1",
             price="2400000.00",
+            stock=3,
+            specs={"Rang": "Qora", "Xotira": "256 GB"},
             is_active=True,
         )
         self.inactive_product = Product.objects.create(
@@ -108,3 +110,41 @@ class ShopAndSecurityTests(TestCase):
         )
         self.assertEqual(locked_resp.status_code, 200)
         self.assertContains(locked_resp, "Juda ko&#x27;p muvaffaqiyatsiz urinish")
+
+    def test_product_specs_and_cart_flow(self):
+        detail_resp = self.client.get(reverse("product_detail", args=[self.active_product.pk]))
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertContains(detail_resp, "Mahsulot xususiyatlari")
+        self.assertContains(detail_resp, "256 GB")
+
+        self.client.force_login(self.user)
+        add_resp = self.client.post(
+            reverse("add_to_cart"),
+            {"product_id": self.active_product.pk, "count": 2},
+        )
+        self.assertRedirects(add_resp, reverse("cart_detail"))
+
+        cart_item = Cart.objects.get(user=self.user, product=self.active_product)
+        self.assertEqual(cart_item.count, 2)
+
+        # Increment within stock
+        self.client.post(reverse("update_cart_item", args=[cart_item.pk]), {"action": "inc"})
+        cart_item.refresh_from_db()
+        self.assertEqual(cart_item.count, 3)
+
+        # Cannot exceed stock (3)
+        self.client.post(reverse("update_cart_item", args=[cart_item.pk]), {"action": "inc"})
+        cart_item.refresh_from_db()
+        self.assertEqual(cart_item.count, 3)
+
+        # Another user cannot modify this cart item
+        other_user = Users.objects.create_user(
+            username="+998909998877",
+            first_name="Olim",
+            last_name="Karimov",
+            password="StrongPassword123!",
+        )
+        self.client.force_login(other_user)
+        idor_resp = self.client.post(reverse("remove_from_cart", args=[cart_item.pk]))
+        self.assertEqual(idor_resp.status_code, 404)
+        self.assertTrue(Cart.objects.filter(pk=cart_item.pk).exists())

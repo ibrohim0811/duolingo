@@ -7,6 +7,7 @@ from django.core.cache import cache
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.views.decorators.http import require_POST
 
 from .forms import ProfileUpdateForm, RegisterForm, AddToCartForm
 from .models import Category, Product, ProductImage, Cart
@@ -159,38 +160,137 @@ def product_detail(request, pk: int):
 
     product = get_object_or_404(queryset, pk=pk)
     monthly_installment = (product.price / Decimal("12")).quantize(Decimal("1"))
+    spec_items = list(product.specs.items()) if isinstance(product.specs, dict) else []
+    add_to_cart_form = AddToCartForm(initial={"product_id": product.id, "count": 1})
     return render(
         request,
         "shop/product_detail.html",
         {
             "product": product,
             "monthly_installment": monthly_installment,
+            "spec_items": spec_items,
+            "add_to_cart_form": add_to_cart_form,
         },
     )
 
 
-from django.contrib.auth.decorators import login_required
+@login_required
+def cart_detail(request):
+    cart_items = list(
+        Cart.objects.filter(user=request.user)
+        .select_related("product", "product__category")
+        .prefetch_related(
+            Prefetch(
+                "product__images",
+                queryset=ProductImage.objects.order_by("-is_main", "sort_order", "id"),
+            )
+        )
+        .order_by("-id")
+    )
+
+    total_price = Decimal("0.00")
+    total_count = 0
+    for item in cart_items:
+        item.subtotal = item.product.price * item.count
+        total_price += item.subtotal
+        total_count += item.count
+
+    monthly_installment = (total_price / Decimal("12")).quantize(Decimal("1")) if total_price > 0 else Decimal("0")
+    return render(
+        request,
+        "shop/cart_detail.html",
+        {
+            "cart_items": cart_items,
+            "total_price": total_price,
+            "total_count": total_count,
+            "monthly_installment": monthly_installment,
+        },
+    )
+
 
 @login_required
+@require_POST
 def add_to_cart(request):
-    if request.method == "POST":
-        form = AddToCartForm(request.POST)
-        if form.is_valid():
-            product = get_object_or_404(Product, id=form.cleaned_data["product_id"])
-            count = form.cleaned_data["count"]
+    form = AddToCartForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Savatga qo'shishda ma'lumotlar xato kiritildi.")
+        return redirect(request.META.get("HTTP_REFERER") or "product_list")
 
-            # Mahsulot omborda yetarlimi (agar Product da stock bo'lsa)
-            if hasattr(product, "stock") and count > product.stock:
-                # messages.error(...)
-                return redirect(request.META.get("HTTP_REFERER", "/"))
+    product = get_object_or_404(Product, id=form.cleaned_data["product_id"], is_active=True)
+    count = form.cleaned_data["count"]
 
-            cart_item, created = Cart.objects.get_or_create(
-                user=request.user,
-                product=product,
-                defaults={"count": count},
-            )
-            if not created:
-                cart_item.count += count
-                cart_item.save()
+    if product.stock <= 0:
+        messages.error(request, "Ushbu mahsulot hozirda omborda mavjud emas.")
+        return redirect("product_detail", pk=product.pk)
 
+    cart_item, created = Cart.objects.get_or_create(
+        user=request.user,
+        product=product,
+        defaults={"count": min(count, product.stock)},
+    )
+    if created:
+        if count > product.stock:
+            messages.warning(request, f"Omborda faqat {product.stock} dona bor. Savatga {product.stock} dona qo'shildi.")
+        else:
+            messages.success(request, f"«{product.title}» savatga qo'shildi.")
+    else:
+        new_count = cart_item.count + count
+        if new_count > product.stock:
+            cart_item.count = product.stock
+            cart_item.save()
+            messages.warning(request, f"Omborda jami {product.stock} dona mavjud.")
+        else:
+            cart_item.count = new_count
+            cart_item.save()
+            messages.success(request, f"«{product.title}» soni yangilandi.")
+
+    return redirect("cart_detail")
+
+
+@login_required
+@require_POST
+def update_cart_item(request, pk: int):
+    cart_item = get_object_or_404(Cart, pk=pk, user=request.user)
+    action = request.POST.get("action")
+
+    if action == "inc":
+        if cart_item.count < cart_item.product.stock:
+            cart_item.count += 1
+            cart_item.save()
+        else:
+            messages.warning(request, f"Omborda faqat {cart_item.product.stock} dona mavjud.")
+    elif action == "dec":
+        if cart_item.count > 1:
+            cart_item.count -= 1
+            cart_item.save()
+        else:
+            cart_item.delete()
+            messages.success(request, "Mahsulot savatdan olib tashlandi.")
+    else:
+        try:
+            new_count = int(request.POST.get("count", cart_item.count))
+        except (TypeError, ValueError):
+            new_count = cart_item.count
+
+        if new_count <= 0:
+            cart_item.delete()
+            messages.success(request, "Mahsulot savatdan olib tashlandi.")
+        elif new_count > cart_item.product.stock:
+            cart_item.count = cart_item.product.stock
+            cart_item.save()
+            messages.warning(request, f"Omborda faqat {cart_item.product.stock} dona mavjud.")
+        else:
+            cart_item.count = new_count
+            cart_item.save()
+
+    return redirect("cart_detail")
+
+
+@login_required
+@require_POST
+def remove_from_cart(request, pk: int):
+    cart_item = get_object_or_404(Cart, pk=pk, user=request.user)
+    title = cart_item.product.title
+    cart_item.delete()
+    messages.success(request, f"«{title}» savatdan o'chirildi.")
     return redirect("cart_detail")

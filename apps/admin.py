@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Category, Product, ProductImage, Users
+from .models import Cart, Category, Product, ProductImage, Users
 
 
 @admin.register(Users)
@@ -27,11 +27,17 @@ class ProductImageInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "price", "is_active", "created_at")
+    list_display = ("title", "category", "price", "stock", "is_active", "created_at")
     list_filter = ("is_active", "category", "created_at")
     search_fields = ("title", "category__name")
-    list_editable = ("is_active", "price")
+    list_editable = ("is_active", "price", "stock")
     inlines = [ProductImageInline]
+
+
+@admin.register(Cart)
+class CartAdmin(admin.ModelAdmin):
+    list_display = ("user", "product", "count")
+    search_fields = ("user__username", "product__title")
 
 
 @admin.register(ProductImage)

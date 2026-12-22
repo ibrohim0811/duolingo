@@ -214,6 +214,41 @@
     .product-actions {
         margin-top: auto;
         padding-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .product-actions .detail-link {
+        flex: 1;
+    }
+
+    .quick-cart-btn {
+        width: 38px;
+        height: 36px;
+        padding: 0;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background: #FFFFFF;
+        color: var(--text-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.18s ease;
+    }
+
+    .quick-cart-btn:hover {
+        background: var(--uzum-purple);
+        border-color: var(--uzum-purple);
+        color: #FFFFFF;
+    }
+
+    .out-of-stock-tag {
+        font-size: 0.78rem;
+        color: var(--uzum-danger);
+        font-weight: 600;
     }
 
     .empty-state {
@@ -300,9 +335,20 @@
                     </h2>
                     <span class="installment-tag">Muddatli to'lov mavjud</span>
                     <div class="product-price">{{ product.price }} so'm</div>
+                    {% if product.stock == 0 %}
+                        <span class="out-of-stock-tag">Omborda qolmagan</span>
+                    {% endif %}
 
                     <div class="product-actions">
-                        <a href="{% url 'product_detail' product.pk %}" class="uzum-btn uzum-btn-soft uzum-btn-sm btn-full">Batafsil ko'rish</a>
+                        <a href="{% url 'product_detail' product.pk %}" class="uzum-btn uzum-btn-soft uzum-btn-sm detail-link">Batafsil</a>
+                        {% if product.stock > 0 %}
+                            <form method="post" action="{% url 'add_to_cart' %}" style="margin:0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="product_id" value="{{ product.pk }}">
+                                <input type="hidden" name="count" value="1">
+                                <button type="submit" class="quick-cart-btn" title="Savatga qo'shish" aria-label="Savatga qo'shish">🛒</button>
+                            </form>
+                        {% endif %}
                     </div>
                 </div>
             </article>

@@ -179,6 +179,118 @@
         margin-bottom: 20px;
     }
 
+    .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        margin-bottom: 14px;
+    }
+
+    .stock-badge.in-stock {
+        color: var(--uzum-green);
+    }
+
+    .stock-badge.out-stock {
+        color: var(--uzum-danger);
+    }
+
+    .cart-action-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .qty-stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        overflow: hidden;
+    }
+
+    .qty-btn {
+        width: 38px;
+        height: 44px;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 1.15rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease;
+    }
+
+    .qty-btn:hover {
+        background: var(--bg-surface-hover);
+    }
+
+    .qty-input {
+        width: 46px;
+        height: 44px;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-family: inherit;
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        outline: none;
+        -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .specs-section {
+        margin-top: 28px;
+        padding: 28px;
+    }
+
+    .specs-heading {
+        margin: 0 0 18px;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .specs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 14px 36px;
+    }
+
+    .spec-row {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 8px 0;
+        font-size: 0.92rem;
+    }
+
+    .spec-key {
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+
+    .spec-dots {
+        flex: 1;
+        border-bottom: 1px dotted #C8CCD4;
+        min-width: 24px;
+    }
+
+    .spec-val {
+        color: var(--text-primary);
+        font-weight: 600;
+        text-align: right;
+    }
+
     @media (max-width: 820px) {
         .detail-card {
             padding: 18px;
@@ -260,6 +372,36 @@
                     <span class="installment-pill">{{ monthly_installment }} so'm/oyiga</span>
                     <span style="color:var(--text-secondary);">12 oylik muddatli to'lov</span>
                 </div>
+
+                <div style="margin-top:16px;">
+                    {% if product.stock > 0 %}
+                        <div class="stock-badge in-stock">✓ Omborda {{ product.stock }} dona mavjud</div>
+                        <form method="post" action="{% url 'add_to_cart' %}">
+                            {% csrf_token %}
+                            {{ add_to_cart_form.product_id }}
+                            <div class="cart-action-row">
+                                <div class="qty-stepper">
+                                    <button type="button" class="qty-btn" onclick="changeDetailQty(-1)" aria-label="Kamaytirish">−</button>
+                                    <input
+                                        type="number"
+                                        name="count"
+                                        id="detailQtyInput"
+                                        value="1"
+                                        min="1"
+                                        max="{{ product.stock }}"
+                                        class="qty-input"
+                                        aria-label="Miqdor"
+                                    >
+                                    <button type="button" class="qty-btn" onclick="changeDetailQty(1)" aria-label="Oshirish">+</button>
+                                </div>
+                                <button type="submit" class="uzum-btn" style="flex:1; height:46px;">🛒 Savatga qo'shish</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="stock-badge out-stock">✕ Hozirda omborda mavjud emas</div>
+                        <button type="button" class="uzum-btn uzum-btn-secondary btn-full" disabled style="opacity:0.65; cursor:not-allowed;">Sotuvda yo'q</button>
+                    {% endif %}
+                </div>
             </div>
 
             <div class="delivery-note">
@@ -286,6 +428,21 @@
     </div>
 </section>
 
+{% if spec_items %}
+    <section class="uzum-card specs-section">
+        <h2 class="specs-heading">Mahsulot xususiyatlari</h2>
+        <div class="specs-grid">
+            {% for key, value in spec_items %}
+                <div class="spec-row">
+                    <span class="spec-key">{{ key }}</span>
+                    <span class="spec-dots"></span>
+                    <span class="spec-val">{{ value }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
 <script>
     function selectProductImage(btn, src, alt) {
         var mainImg = document.getElementById("mainProductImg");
@@ -297,6 +454,17 @@
             el.classList.remove("active");
         });
         btn.classList.add("active");
+    }
+
+    function changeDetailQty(delta) {
+        var input = document.getElementById("detailQtyInput");
+        if (!input) return;
+        var min = parseInt(input.min || "1", 10);
+        var max = parseInt(input.max || "99", 10);
+        var val = parseInt(input.value || "1", 10) + delta;
+        if (val < min) val = min;
+        if (val > max) val = max;
+        input.value = val;
     }
 </script>
 {% endblock %}
