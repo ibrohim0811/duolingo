@@ -1,11 +1,74 @@
+from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
-from .forms import RegisterForm, LoginForm
+from django.core.cache import cache
+from django.db.models import Prefetch, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+
+from .forms import ProfileUpdateForm, RegisterForm
+from .models import Category, Product, ProductImage
+
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 300
 
 
-from .forms import RegisterForm
+def _get_client_ip(request) -> str:
+    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
+    if x_forwarded_for:
+        return x_forwarded_for.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR", "unknown")
+
+
+def _login_cache_key(request, username: str) -> str:
+    ip = _get_client_ip(request)
+    safe_user = (username or "").strip().lower()
+    return f"login_attempts:{ip}:{safe_user}"
+
+
+class SecureLoginView(auth_views.LoginView):
+    template_name = "registration/login.html"
+    redirect_authenticated_user = True
+
+    def post(self, request, *args, **kwargs):
+        username = request.POST.get("username", "")
+        key = _login_cache_key(request, username)
+        attempts = cache.get(key, 0)
+
+        if attempts >= LOGIN_MAX_ATTEMPTS:
+            form = self.get_form()
+            form.add_error(
+                None,
+                "Juda ko'p muvaffaqiyatsiz urinish. Iltimos, 5 daqiqadan so'ng qayta urinib ko'ring.",
+            )
+            return self.form_invalid(form)
+
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        key = _login_cache_key(self.request, form.cleaned_data.get("username", ""))
+        cache.delete(key)
+        messages.success(self.request, "Tizimga muvaffaqiyatli kirdingiz!")
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        username = self.request.POST.get("username", "")
+        key = _login_cache_key(self.request, username)
+        attempts = cache.get(key, 0)
+        if attempts < LOGIN_MAX_ATTEMPTS:
+            cache.set(key, attempts + 1, LOGIN_LOCKOUT_SECONDS)
+        return super().form_invalid(form)
+
+
+class SecurePasswordChangeView(auth_views.PasswordChangeView):
+    template_name = "registration/password_change.html"
+    success_url = reverse_lazy("profile")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Parolingiz muvaffaqiyatli yangilandi!")
+        return super().form_valid(form)
 
 
 def home_view(request):
@@ -13,62 +76,44 @@ def home_view(request):
 
 
 def register_view(request):
-    # Allaqachon kirgan bo'lsa, ro'yxatdan o'tish sahifasi kerak emas
     if request.user.is_authenticated:
-        return redirect("dashboard")
+        return redirect("profile")
 
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()          # parol avtomatik hash bo'ladi
-            login(request, user)        # ro'yxatdan o'tgach darhol kiritib qo'yamiz
+            user = form.save()
+            login(request, user)
             messages.success(request, "Muvaffaqiyatli ro'yxatdan o'tdingiz!")
-            return redirect("dashboard")
+            return redirect("profile")
     else:
         form = RegisterForm()
 
     return render(request, "register.html", {"form": form})
 
 
-
-def register_view(request):
+@login_required
+def profile_view(request):
     if request.method == "POST":
-        form = RegisterForm(request.POST)
+        form = ProfileUpdateForm(request.POST, instance=request.user)
         if form.is_valid():
             form.save()
-            return redirect("login")
+            messages.success(request, "Profil ma'lumotlaringiz yangilandi.")
+            return redirect("profile")
     else:
-        form = RegisterForm()
-    return render(request, "register.html", {"form": form})
+        form = ProfileUpdateForm(instance=request.user)
 
-
-def login_view(request):
-    if request.method == "POST":
-        form = LoginForm(request.POST)
-        if form.is_valid():
-            user = form.cleaned_data["user"]
-            login(request, user)  # Django autentifikatsiya sessiyasiga kiritadi
-            return redirect("home")
-    else:
-        form = LoginForm()
-    return render(request, "login.html", {"form": form})
+    return render(request, "profile.html", {"form": form})
 
 
 @login_required
 def dashboard_view(request):
-    return render(request, "dashboard.html")
-
-
-from django.db import transaction
-from django.db.models import Prefetch
-from django.shortcuts import get_object_or_404, redirect, render
-
-from .forms import ProductForm, ProductImageFormSet
-from .models import Category, Product, ProductImage
+    return redirect("profile")
 
 
 def product_list(request):
-    category_slug = request.GET.get("category")
+    category_slug = (request.GET.get("category") or "").strip()
+    search_query = (request.GET.get("q") or "").strip()
 
     products = (
         Product.objects.filter(is_active=True)
@@ -76,13 +121,18 @@ def product_list(request):
         .prefetch_related(
             Prefetch(
                 "images",
-                queryset=ProductImage.objects.order_by("sort_order", "id"),
+                queryset=ProductImage.objects.order_by("-is_main", "sort_order", "id"),
             )
         )
     )
 
     if category_slug:
         products = products.filter(category__slug=category_slug)
+
+    if search_query:
+        products = products.filter(
+            Q(title__icontains=search_query) | Q(category__name__icontains=search_query)
+        )
 
     categories = Category.objects.all()
     return render(
@@ -92,75 +142,28 @@ def product_list(request):
             "products": products,
             "categories": categories,
             "active_category": category_slug,
+            "search_query": search_query,
         },
     )
 
 
 def product_detail(request, pk: int):
-    product = get_object_or_404(
-        Product.objects.select_related("category").prefetch_related("images"),
-        pk=pk,
+    queryset = Product.objects.select_related("category").prefetch_related(
+        Prefetch(
+            "images",
+            queryset=ProductImage.objects.order_by("-is_main", "sort_order", "id"),
+        )
     )
-    return render(request, "shop/product_detail.html", {"product": product})
+    if not request.user.is_staff:
+        queryset = queryset.filter(is_active=True)
 
-
-@transaction.atomic
-def product_create(request):
-    if request.method == "POST":
-        form = ProductForm(request.POST)
-        formset = ProductImageFormSet(request.POST, request.FILES)
-
-        if form.is_valid() and formset.is_valid():
-            product = form.save()
-            formset.instance = product
-            formset.save()
-            return redirect("product_detail", pk=product.pk)
-    else:
-        form = ProductForm()
-        formset = ProductImageFormSet()
-
+    product = get_object_or_404(queryset, pk=pk)
+    monthly_installment = (product.price / Decimal("12")).quantize(Decimal("1"))
     return render(
         request,
-        "shop/product_form.html",
+        "shop/product_detail.html",
         {
-            "form": form,
-            "formset": formset,
-            "page_title": "Yangi mahsulot qo‘shish",
+            "product": product,
+            "monthly_installment": monthly_installment,
         },
     )
-
-
-@transaction.atomic
-def product_update(request, pk: int):
-    product = get_object_or_404(Product, pk=pk)
-
-    if request.method == "POST":
-        form = ProductForm(request.POST, instance=product)
-        formset = ProductImageFormSet(request.POST, request.FILES, instance=product)
-
-        if form.is_valid() and formset.is_valid():
-            form.save()
-            formset.save()
-            return redirect("product_detail", pk=product.pk)
-    else:
-        form = ProductForm(instance=product)
-        formset = ProductImageFormSet(instance=product)
-
-    return render(
-        request,
-        "shop/product_form.html",
-        {
-            "form": form,
-            "formset": formset,
-            "page_title": f"Tahrirlash: {product.title}",
-        },
-    )
-
-
-def product_delete(request, pk: int):
-    product = get_object_or_404(Product, pk=pk)
-    if request.method == "POST":
-        product.delete()
-        return redirect("product_list")
-    return render(request, "shop/product_confirm_delete.html", {"product": product})
-

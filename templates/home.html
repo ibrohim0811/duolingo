@@ -1,35 +1,113 @@
 {% extends "base.html" %}
+{% block title %}Bosh sahifa — Uzum Market{% endblock %}
+
 {% block content %}
-    <section class="glass-panel hero-card">
-        <div class="hero-badge">✦ Liquid Glass UI</div>
-        <h1 class="hero-title">Bosh sahifa</h1>
-        <p class="hero-desc">Bu sahifani hamma ko'ra oladi. Zamonaviy shaffof oyna (Liquid Glass) dizayni bilan yaratilgan autentifikatsiya tizimiga xush kelibsiz.</p>
+<style>
+    .home-hero {
+        padding: 40px 36px;
+        border-radius: var(--radius-xl);
+        background: linear-gradient(115deg, #7000FF 0%, #8E2DE2 60%, #4A00E0 100%);
+        color: #FFFFFF;
+        margin-bottom: 24px;
+    }
 
-        <div class="hero-actions">
-            {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}" class="glass-btn">Shaxsiy kabinetga o'tish →</a>
-            {% else %}
-                <a href="{% url 'login' %}" class="glass-btn">Tizimga kirish</a>
-                <a href="{% url 'register' %}" class="glass-btn glass-btn-secondary">Ro'yxatdan o'tish</a>
-            {% endif %}
-        </div>
-    </section>
+    .home-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        background: var(--uzum-yellow);
+        color: #1F2026;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
 
-    <section class="glass-grid">
-        <div class="glass-mini-card">
-            <div class="mini-icon">🛡️</div>
-            <h3>Xavfsiz sessiya</h3>
-            <p>Django autentifikatsiya tizimi va CSRF himoyasi bilan ishonchli ishlash.</p>
-        </div>
-        <div class="glass-mini-card">
-            <div class="mini-icon">🫧</div>
-            <h3>Liquid Glass</h3>
-            <p>Chuqur blur effekti, mayin yorug'lik jilolari va zamonaviy shaffof qatlamlar.</p>
-        </div>
-        <div class="glass-mini-card">
-            <div class="mini-icon">⚡</div>
-            <h3>Tezkor kirish</h3>
-            <p>Ro'yxatdan o'tish, tizimga kirish va shaxsiy kabinetga bir zumda o'tish.</p>
-        </div>
-    </section>
+    .home-hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+        font-weight: 800;
+    }
+
+    .home-hero p {
+        margin: 0 0 24px;
+        max-width: 560px;
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.6;
+    }
+
+    .home-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .home-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 18px;
+    }
+
+    .home-feature {
+        padding: 24px;
+    }
+
+    .feature-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--uzum-purple-soft);
+        color: var(--uzum-purple);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 14px;
+    }
+
+    .home-feature h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+    }
+
+    .home-feature p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+</style>
+
+<section class="home-hero">
+    <div class="home-badge">✦ Uzum Market uslubi</div>
+    <h1>Xush kelibsiz!</h1>
+    <p>Zamonaviy Uzum Market dizaynida tayyorlangan xavfsiz onlayn katalog va shaxsiy profil tizimi.</p>
+    <div class="home-actions">
+        <a href="{% url 'product_list' %}" class="uzum-btn" style="background:#FFFFFF; color:#7000FF;">Katalogga o'tish →</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}" class="uzum-btn" style="background:rgba(255,255,255,0.18); color:#FFFFFF;">Shaxsiy profil</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="uzum-btn" style="background:rgba(255,255,255,0.18); color:#FFFFFF;">Tizimga kirish</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="home-grid">
+    <div class="uzum-card home-feature">
+        <div class="feature-icon">🛡️</div>
+        <h3>Kuchaytirilgan xavfsizlik</h3>
+        <p>CSRF himoyasi, HttpOnly cookie'lar, brute-force cheklovi va kuchli parol tekshiruvi.</p>
+    </div>
+    <div class="uzum-card home-feature">
+        <div class="feature-icon">🛍️</div>
+        <h3>Admin boshqaruvi</h3>
+        <p>Mahsulot va kategoriyalar faqat himoyalangan admin panel orqali qo'shiladi va tahrirlanadi.</p>
+    </div>
+    <div class="uzum-card home-feature">
+        <div class="feature-icon">👤</div>
+        <h3>Shaxsiy profil</h3>
+        <p>Foydalanuvchilar o'z ma'lumotlarini ko'rishi, tahrirlashi va parolini yangilashi mumkin.</p>
+    </div>
+</section>
 {% endblock %}

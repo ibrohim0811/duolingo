@@ -1,36 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Kabinet{% endblock %}
+{% block title %}Kabinet — Uzum Market{% endblock %}
+
 {% block content %}
-    <section class="glass-panel dashboard-card">
-        <div class="profile-header">
-            <div class="profile-identity">
-                <div class="profile-avatar">{{ user.username|slice:":1"|upper|default:"U" }}</div>
-                <div>
-                    <h1 class="profile-title">Shaxsiy kabinet</h1>
-                    <p style="margin:0; font-size:0.92rem;">Xush kelibsiz, {{ user.username }}!</p>
-                </div>
-            </div>
-            <span class="status-pill">
-                <span class="status-dot"></span>
-                Faol sessiya
-            </span>
-        </div>
-
-        <div class="info-grid">
-            <div class="info-tile">
-                <span class="info-label">Username</span>
-                <span class="info-value">{{ user.username }}</span>
-            </div>
-            <div class="info-tile">
-                <span class="info-label">Email</span>
-                <span class="info-value">{{ user.email|default:"—" }}</span>
-            </div>
-            <div class="info-tile">
-                <span class="info-label">Ro'yxatdan o'tgan sana</span>
-                <span class="info-value">{{ user.date_joined|date:"d.m.Y H:i" }}</span>
-            </div>
-        </div>
-
-        <p class="protected-note">🔒 Bu sahifani faqat tizimga kirgan foydalanuvchilar ko'radi.</p>
-    </section>
+<section class="uzum-card" style="padding:28px;">
+    <h1 style="margin:0 0 8px;">Shaxsiy kabinet</h1>
+    <p style="margin:0 0 18px; color:var(--text-secondary);">Xush kelibsiz, {{ user.first_name|default:user.username }}!</p>
+    <a href="{% url 'profile' %}" class="uzum-btn">Profil sahifasiga o'tish →</a>
+</section>
 {% endblock %}

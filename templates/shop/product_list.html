@@ -1,111 +1,137 @@
 {% extends "base.html" %}
-{% block title %}Mahsulotlar katalogi{% endblock %}
+{% block title %}Uzum Market — Mahsulotlar katalogi{% endblock %}
 
 {% block content %}
 <style>
-    .shop-header {
+    .uzum-banner {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 24px;
         flex-wrap: wrap;
-        gap: 18px;
-        padding: 32px 34px;
-        margin-bottom: 22px;
+        padding: 34px 36px;
+        border-radius: var(--radius-xl);
+        background: linear-gradient(115deg, #7000FF 0%, #8E2DE2 55%, #4A00E0 100%);
+        color: #FFFFFF;
+        margin-bottom: 24px;
+        box-shadow: 0 14px 32px rgba(112, 0, 255, 0.22);
     }
 
-    .shop-header-text h1 {
-        font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    .uzum-banner-content {
+        max-width: 620px;
+    }
+
+    .uzum-banner-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        background: var(--uzum-yellow);
+        color: #1F2026;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .uzum-banner h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.6rem, 3vw, 2.25rem);
         font-weight: 800;
-        margin-bottom: 6px;
-        background: linear-gradient(135deg, #ffffff 0%, #bae6fd 60%, #e9d5ff 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.025em;
+        color: #FFFFFF;
     }
 
-    .shop-header-text p {
+    .uzum-banner p {
         margin: 0;
-        font-size: 0.96rem;
-        color: var(--text-secondary);
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 0.98rem;
+        line-height: 1.5;
     }
 
     .category-bar {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
         margin-bottom: 24px;
     }
 
     .cat-pill {
-        text-decoration: none;
-        padding: 9px 18px;
+        padding: 9px 16px;
         border-radius: var(--radius-pill);
         font-size: 0.88rem;
-        font-weight: 600;
-        color: var(--text-secondary);
-        background: rgba(255, 255, 255, 0.07);
-        border: 1px solid var(--glass-border-soft);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        transition: all 0.22s ease;
+        font-weight: 500;
+        color: var(--text-primary);
+        background: var(--bg-surface);
+        border: 1px solid transparent;
+        transition: all 0.18s ease;
     }
 
     .cat-pill:hover {
+        background: var(--bg-surface-hover);
         color: var(--text-primary);
-        background: rgba(255, 255, 255, 0.14);
-        border-color: var(--glass-border);
-        transform: translateY(-1px);
     }
 
     .cat-pill.active {
-        color: #ffffff;
-        background: linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(129, 140, 248, 0.46));
-        border-color: rgba(255, 255, 255, 0.38);
-        box-shadow: 0 8px 20px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        background: var(--text-primary);
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+
+    .search-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        font-size: 0.9rem;
+        color: var(--text-secondary);
     }
 
     .products-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
         gap: 20px;
     }
 
     .product-card {
         display: flex;
         flex-direction: column;
+        background: #FFFFFF;
+        border-radius: var(--radius-md);
         overflow: hidden;
-        border-radius: var(--radius-lg);
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
-        backdrop-filter: blur(22px) saturate(170%);
-        -webkit-backdrop-filter: blur(22px) saturate(170%);
-        border: 1px solid var(--glass-border-soft);
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.25);
-        transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid transparent;
     }
 
     .product-card:hover {
-        transform: translateY(-5px);
-        border-color: var(--glass-border);
-        box-shadow: 0 22px 46px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--border-color);
     }
 
     .product-thumb {
         position: relative;
         width: 100%;
-        aspect-ratio: 4 / 3;
-        background: rgba(15, 23, 42, 0.55);
+        aspect-ratio: 3 / 4;
+        background: var(--bg-surface);
+        border-radius: var(--radius-md);
         overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .product-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.35s ease;
+        transition: transform 0.3s ease;
     }
 
     .product-card:hover .product-thumb img {
@@ -118,113 +144,135 @@
         align-items: center;
         gap: 6px;
         color: var(--text-muted);
-        font-size: 0.85rem;
+        font-size: 0.84rem;
     }
 
     .product-placeholder span {
-        font-size: 2rem;
-        opacity: 0.7;
+        font-size: 2.2rem;
     }
 
     .product-cat-badge {
         position: absolute;
-        top: 12px;
-        left: 12px;
-        padding: 5px 12px;
-        border-radius: var(--radius-pill);
-        background: rgba(7, 11, 25, 0.65);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        color: #bae6fd;
-        font-size: 0.75rem;
+        bottom: 10px;
+        left: 10px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: var(--uzum-purple);
+        color: #FFFFFF;
+        font-size: 0.72rem;
         font-weight: 600;
+        letter-spacing: 0.01em;
     }
 
     .product-body {
-        padding: 18px 20px 20px;
+        padding: 12px 10px 14px;
         display: flex;
         flex-direction: column;
         flex: 1;
-        gap: 10px;
+        gap: 6px;
     }
 
     .product-title {
         margin: 0;
-        font-size: 1.12rem;
-        font-weight: 700;
+        font-size: 0.94rem;
+        font-weight: 500;
         color: var(--text-primary);
-        line-height: 1.35;
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.6em;
     }
 
     .product-title a {
         color: inherit;
-        text-decoration: none;
     }
 
     .product-title a:hover {
-        color: #7dd3fc;
+        color: var(--uzum-purple);
+    }
+
+    .installment-tag {
+        display: inline-block;
+        align-self: flex-start;
+        padding: 3px 7px;
+        border-radius: 4px;
+        background: var(--uzum-yellow);
+        color: #1F2026;
+        font-size: 0.74rem;
+        font-weight: 600;
     }
 
     .product-price {
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: #7dd3fc;
-        letter-spacing: -0.02em;
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-top: 2px;
     }
 
     .product-actions {
         margin-top: auto;
-        padding-top: 12px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .product-actions .glass-btn {
-        flex: 1;
+        padding-top: 10px;
     }
 
     .empty-state {
-        padding: 56px 28px;
+        padding: 56px 24px;
         text-align: center;
     }
 
     .empty-state-icon {
-        font-size: 2.6rem;
+        font-size: 2.8rem;
         margin-bottom: 12px;
     }
 
     .empty-state h2 {
-        margin-bottom: 8px;
-        font-size: 1.4rem;
+        margin: 0 0 8px;
+        font-size: 1.35rem;
     }
 
     .empty-state p {
         max-width: 420px;
-        margin: 0 auto 22px;
+        margin: 0 auto 18px;
+        color: var(--text-secondary);
+    }
+
+    @media (max-width: 640px) {
+        .uzum-banner {
+            padding: 24px 20px;
+        }
+        .products-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
     }
 </style>
 
-<section class="glass-panel shop-header">
-    <div class="shop-header-text">
-        <h1>Mahsulotlar katalogi</h1>
-        <p>Faol mahsulotlar ro'yxati, kategoriyalar bo'yicha saralash va boshqaruv</p>
+<section class="uzum-banner">
+    <div class="uzum-banner-content">
+        <div class="uzum-banner-badge">⚡ 1 kunda bepul yetkazib berish</div>
+        <h1>Uzum Market katalogi</h1>
+        <p>Keng turdagi sifatli mahsulotlar, qulay narxlar va tezkor yetkazib berish xizmati.</p>
     </div>
-    <a href="{% url 'product_create' %}" class="glass-btn">+ Yangi mahsulot</a>
 </section>
 
 {% if categories %}
     <div class="category-bar" aria-label="Kategoriyalar">
-        <a href="{% url 'product_list' %}" class="cat-pill {% if not active_category %}active{% endif %}">
+        <a href="{% url 'product_list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="cat-pill {% if not active_category %}active{% endif %}">
             Barchasi
         </a>
         {% for cat in categories %}
-            <a href="?category={{ cat.slug }}" class="cat-pill {% if active_category == cat.slug %}active{% endif %}">
+            <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="cat-pill {% if active_category == cat.slug %}active{% endif %}">
                 {{ cat.name }}
             </a>
         {% endfor %}
+    </div>
+{% endif %}
+
+{% if search_query %}
+    <div class="search-status">
+        <span><strong>"{{ search_query }}"</strong> bo'yicha topilgan mahsulotlar: <strong>{{ products|length }} ta</strong></span>
+        <a href="{% url 'product_list' %}{% if active_category %}?category={{ active_category }}{% endif %}">Qidiruvni tozalash ✕</a>
     </div>
 {% endif %}
 
@@ -250,22 +298,22 @@
                     <h2 class="product-title">
                         <a href="{% url 'product_detail' product.pk %}">{{ product.title }}</a>
                     </h2>
+                    <span class="installment-tag">Muddatli to'lov mavjud</span>
                     <div class="product-price">{{ product.price }} so'm</div>
 
                     <div class="product-actions">
-                        <a href="{% url 'product_detail' product.pk %}" class="glass-btn glass-btn-sm">Batafsil</a>
-                        <a href="{% url 'product_update' product.pk %}" class="glass-btn glass-btn-secondary glass-btn-sm">Tahrirlash</a>
+                        <a href="{% url 'product_detail' product.pk %}" class="uzum-btn uzum-btn-soft uzum-btn-sm btn-full">Batafsil ko'rish</a>
                     </div>
                 </div>
             </article>
         {% endfor %}
     </section>
 {% else %}
-    <section class="glass-panel empty-state">
+    <section class="uzum-card empty-state">
         <div class="empty-state-icon">📦</div>
         <h2>Mahsulotlar topilmadi</h2>
-        <p>Hozircha bu bo'limda faol mahsulot yo'q. Birinchi mahsulotni qo'shishingiz mumkin.</p>
-        <a href="{% url 'product_create' %}" class="glass-btn">+ Mahsulot qo'shish</a>
+        <p>Hozircha bu bo'limda faol mahsulot yo'q. Boshqa kategoriyani tanlab ko'ring.</p>
+        <a href="{% url 'product_list' %}" class="uzum-btn uzum-btn-secondary">Barcha mahsulotlar</a>
     </section>
 {% endif %}
 {% endblock %}

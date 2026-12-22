@@ -3,34 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Auth Demo{% endblock %}</title>
+    <title>{% block title %}Uzum Market{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-base: #070b19;
-            --glass-bg: rgba(255, 255, 255, 0.08);
-            --glass-bg-strong: rgba(255, 255, 255, 0.13);
-            --glass-bg-hover: rgba(255, 255, 255, 0.16);
-            --glass-border: rgba(255, 255, 255, 0.22);
-            --glass-border-soft: rgba(255, 255, 255, 0.12);
-            --glass-highlight: rgba(255, 255, 255, 0.38);
-            --text-primary: #f8fafc;
-            --text-secondary: rgba(226, 232, 240, 0.78);
-            --text-muted: rgba(203, 213, 225, 0.58);
-            --accent-1: #38bdf8;
-            --accent-2: #818cf8;
-            --accent-3: #c084fc;
-            --success-bg: rgba(16, 185, 129, 0.18);
-            --success-border: rgba(52, 211, 153, 0.45);
-            --danger-bg: rgba(244, 63, 94, 0.18);
-            --danger-border: rgba(251, 113, 133, 0.45);
-            --danger-text: #fecdd3;
-            --radius-xl: 28px;
-            --radius-lg: 20px;
-            --radius-md: 14px;
+            --uzum-purple: #7000FF;
+            --uzum-purple-hover: #5C00D6;
+            --uzum-purple-soft: #EFE6FF;
+            --uzum-yellow: #FFFF00;
+            --uzum-green: #00AD30;
+            --uzum-green-soft: #E7F8EC;
+            --uzum-danger: #E11D48;
+            --uzum-danger-soft: #FFF1F2;
+            --bg-page: #FFFFFF;
+            --bg-surface: #F2F4F7;
+            --bg-surface-hover: #E6E8ED;
+            --text-primary: #1F2026;
+            --text-secondary: #595B66;
+            --text-muted: #8B8E99;
+            --border-color: #E2E5EB;
+            --radius-xl: 20px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
             --radius-pill: 9999px;
+            --shadow-sm: 0 2px 8px rgba(31, 32, 38, 0.06);
+            --shadow-md: 0 8px 24px rgba(31, 32, 38, 0.08);
         }
 
         *, *::before, *::after {
@@ -41,199 +41,220 @@
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             color: var(--text-primary);
-            background-color: var(--bg-base);
-            overflow-x: hidden;
+            background-color: var(--bg-page);
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Liquid mesh background with animated floating glass orbs */
-        .liquid-canvas {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            overflow: hidden;
-            background:
-                radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.22), transparent 45%),
-                radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.24), transparent 45%),
-                radial-gradient(circle at 50% 85%, rgba(99, 102, 241, 0.24), transparent 50%),
-                linear-gradient(135deg, #060917 0%, #0d132b 50%, #090d1f 100%);
-        }
-
-        .liquid-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(70px);
-            opacity: 0.65;
-            will-change: transform;
-            animation: floatOrb 18s ease-in-out infinite alternate;
-        }
-
-        .orb-1 {
-            width: 420px;
-            height: 420px;
-            top: -90px;
-            left: -80px;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.75), rgba(59, 130, 246, 0.15));
-            animation-duration: 20s;
-        }
-
-        .orb-2 {
-            width: 480px;
-            height: 480px;
-            top: 18%;
-            right: -120px;
-            background: radial-gradient(circle, rgba(192, 132, 252, 0.7), rgba(139, 92, 246, 0.15));
-            animation-duration: 24s;
-            animation-delay: -6s;
-        }
-
-        .orb-3 {
-            width: 380px;
-            height: 380px;
-            bottom: -100px;
-            left: 28%;
-            background: radial-gradient(circle, rgba(45, 212, 191, 0.6), rgba(99, 102, 241, 0.18));
-            animation-duration: 22s;
-            animation-delay: -11s;
-        }
-
-        @keyframes floatOrb {
-            0% {
-                transform: translate3d(0, 0, 0) scale(1);
-            }
-            50% {
-                transform: translate3d(40px, -30px, 0) scale(1.08);
-            }
-            100% {
-                transform: translate3d(-25px, 35px, 0) scale(0.95);
-            }
-        }
-
-        /* Layout wrapper */
-        .page-shell {
-            max-width: 980px;
-            margin: 0 auto;
-            padding: 28px 20px 64px;
-            min-height: 100vh;
+        body {
             display: flex;
             flex-direction: column;
         }
 
-        /* Liquid Glass surface utility */
-        .glass-panel {
-            position: relative;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
-            backdrop-filter: blur(26px) saturate(185%);
-            -webkit-backdrop-filter: blur(26px) saturate(185%);
-            border: 1px solid var(--glass-border);
-            border-radius: var(--radius-xl);
-            box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.42),
-                inset 0 1px 1px var(--glass-highlight),
-                inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+        a {
+            color: var(--uzum-purple);
+            text-decoration: none;
+            transition: color 0.18s ease;
         }
 
-        /* Floating Glass Navbar */
-        .glass-nav {
+        a:hover {
+            color: var(--uzum-purple-hover);
+        }
+
+        /* Top utility bar */
+        .top-utility-bar {
+            background: var(--bg-surface);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        .top-utility-inner {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            padding: 12px 18px;
-            margin-bottom: 34px;
-            border-radius: var(--radius-pill);
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
-            border: 1px solid var(--glass-border);
-            box-shadow:
-                0 14px 36px rgba(0, 0, 0, 0.35),
-                inset 0 1px 1px var(--glass-highlight);
+            gap: 12px;
+            padding: 7px 0;
             flex-wrap: wrap;
         }
 
-        .nav-brand {
+        .top-utility-left,
+        .top-utility-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .utility-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Main Header */
+        .uzum-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-main {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 0;
+            flex-wrap: wrap;
+        }
+
+        .uzum-logo {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            text-decoration: none;
-            color: var(--text-primary);
-            font-weight: 700;
-            font-size: 1.02rem;
-            letter-spacing: -0.02em;
-            padding: 6px 12px 6px 6px;
-            border-radius: var(--radius-pill);
-            transition: background 0.25s ease, transform 0.25s ease;
+            color: var(--uzum-purple);
+            font-weight: 800;
+            font-size: 1.32rem;
+            letter-spacing: -0.03em;
+            flex-shrink: 0;
         }
 
-        .nav-brand:hover {
-            background: rgba(255, 255, 255, 0.08);
+        .uzum-logo:hover {
+            color: var(--uzum-purple);
         }
 
-        .brand-dot {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
+        .uzum-logo-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--uzum-purple);
+            color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
-            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6);
-            font-size: 0.9rem;
+            font-weight: 800;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 12px rgba(112, 0, 255, 0.25);
         }
 
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .nav-link {
-            text-decoration: none;
-            color: var(--text-secondary);
-            font-size: 0.92rem;
-            font-weight: 600;
-            padding: 9px 16px;
-            border-radius: var(--radius-pill);
-            transition: all 0.25s ease;
-            border: 1px solid transparent;
-        }
-
-        .nav-link:hover {
+        .uzum-logo-sub {
             color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.14);
+            font-weight: 700;
         }
 
-        .nav-link-cta {
-            color: #ffffff;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(129, 140, 248, 0.38));
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.45);
-        }
-
-        .nav-link-cta:hover {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.5), rgba(129, 140, 248, 0.55));
-            transform: translateY(-1px);
-        }
-
-        .nav-user-pill {
+        .catalog-btn {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 7px 14px;
-            border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid var(--glass-border-soft);
-            color: var(--text-secondary);
-            font-size: 0.88rem;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            background: var(--uzum-purple-soft);
+            color: var(--uzum-purple);
+            font-weight: 600;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            transition: background 0.18s ease;
         }
 
-        .nav-user-pill b {
+        .catalog-btn:hover {
+            background: #E2D1FF;
+            color: var(--uzum-purple-hover);
+        }
+
+        .search-form {
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #D5D8DF;
+            border-radius: var(--radius-sm);
+            background: #FFFFFF;
+            overflow: hidden;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .search-form:focus-within {
+            border-color: var(--uzum-purple);
+            box-shadow: 0 0 0 3px rgba(112, 0, 255, 0.12);
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 0.92rem;
             color: var(--text-primary);
+            background: transparent;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-submit {
+            border: none;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-left: 1px solid var(--border-color);
+            transition: background 0.18s ease;
+        }
+
+        .search-submit:hover {
+            background: var(--bg-surface-hover);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-action-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .nav-action-link:hover {
+            background: var(--bg-surface);
+            color: var(--uzum-purple);
+        }
+
+        .nav-action-primary {
+            background: var(--uzum-purple);
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .nav-action-primary:hover {
+            background: var(--uzum-purple-hover);
+            color: #FFFFFF;
         }
 
         .nav-logout-btn {
@@ -242,19 +263,22 @@
             font-family: inherit;
             font-size: 0.88rem;
             font-weight: 600;
-            color: #fecdd3;
-            background: rgba(244, 63, 94, 0.16);
-            border: 1px solid rgba(251, 113, 133, 0.35);
-            padding: 8px 16px;
-            border-radius: var(--radius-pill);
-            transition: all 0.25s ease;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            color: var(--uzum-danger);
+            background: var(--uzum-danger-soft);
+            border: 1px solid #FECDD3;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            transition: background 0.18s ease;
         }
 
         .nav-logout-btn:hover {
-            background: rgba(244, 63, 94, 0.28);
-            border-color: rgba(251, 113, 133, 0.55);
-            transform: translateY(-1px);
+            background: #FFE4E6;
+        }
+
+        /* Main Page Wrapper */
+        .main-content {
+            flex: 1;
+            padding: 24px 0 56px;
         }
 
         /* Messages / Toasts */
@@ -262,541 +286,333 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .msg {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 14px 18px;
+            padding: 13px 16px;
             border-radius: var(--radius-md);
-            background: var(--success-bg);
-            border: 1px solid var(--success-border);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            color: #d1fae5;
+            background: var(--uzum-green-soft);
+            border: 1px solid #B6E9C5;
+            color: #065F26;
             font-weight: 500;
+            font-size: 0.92rem;
+        }
+
+        /* Shared Uzum Surface & Buttons */
+        .uzum-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .uzum-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            font-family: inherit;
             font-size: 0.94rem;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-            animation: slideFadeIn 0.35s ease;
+            font-weight: 600;
+            padding: 11px 20px;
+            border-radius: var(--radius-md);
+            border: none;
+            color: #FFFFFF;
+            background: var(--uzum-purple);
+            transition: background 0.18s ease, transform 0.15s ease;
         }
 
-        @keyframes slideFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .uzum-btn:hover {
+            background: var(--uzum-purple-hover);
+            color: #FFFFFF;
         }
 
-        /* Main content container */
-        .main-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
+        .uzum-btn-secondary {
+            background: var(--bg-surface);
+            color: var(--text-primary);
         }
 
-        /* Typography */
-        h1, h2, h3 {
-            margin-top: 0;
-            letter-spacing: -0.025em;
+        .uzum-btn-secondary:hover {
+            background: var(--bg-surface-hover);
+            color: var(--text-primary);
         }
 
-        p {
-            color: var(--text-secondary);
-            line-height: 1.65;
+        .uzum-btn-soft {
+            background: var(--uzum-purple-soft);
+            color: var(--uzum-purple);
         }
 
-        a {
-            color: #7dd3fc;
-            transition: color 0.2s ease;
+        .uzum-btn-soft:hover {
+            background: #E2D1FF;
+            color: var(--uzum-purple-hover);
         }
 
-        a:hover {
-            color: #bae6fd;
+        .uzum-btn-sm {
+            padding: 9px 14px;
+            font-size: 0.86rem;
+            border-radius: var(--radius-sm);
         }
 
-        /* Glass Auth & Form Styling (works seamlessly with {{ form.as_p }}) */
-        .auth-wrapper {
+        .btn-full {
             width: 100%;
-            max-width: 460px;
-            margin: 16px auto 0;
-            padding: 36px 32px;
+        }
+
+        /* Auth & Form Cards */
+        .auth-wrapper {
+            max-width: 440px;
+            margin: 20px auto 0;
+            padding: 32px 28px;
         }
 
         .auth-header {
             text-align: center;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .auth-icon {
-            width: 56px;
-            height: 56px;
-            margin: 0 auto 16px;
-            border-radius: 18px;
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 14px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(192, 132, 252, 0.32));
-            border: 1px solid rgba(255, 255, 255, 0.32);
-            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+            font-size: 1.45rem;
+            background: var(--uzum-purple-soft);
+            color: var(--uzum-purple);
         }
 
         .auth-header h1 {
-            font-size: 1.75rem;
+            font-size: 1.5rem;
             font-weight: 700;
-            margin-bottom: 6px;
+            margin: 0 0 6px;
             color: var(--text-primary);
         }
 
         .auth-subtitle {
             margin: 0;
-            font-size: 0.92rem;
-            color: var(--text-muted);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
         }
 
-        .glass-form p {
-            margin: 0 0 18px;
+        .uzum-form p {
+            margin: 0 0 16px;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 6px;
         }
 
-        .glass-form label {
-            font-size: 0.86rem;
+        .uzum-form label {
+            font-size: 0.84rem;
             font-weight: 600;
             color: var(--text-secondary);
-            letter-spacing: 0.01em;
         }
 
-        .glass-form input[type="text"],
-        .glass-form input[type="password"],
-        .glass-form input[type="email"],
-        .glass-form input[type="tel"],
-        .glass-form input[type="number"],
-        .glass-form select,
-        .glass-form textarea {
+        .uzum-form input[type="text"],
+        .uzum-form input[type="password"],
+        .uzum-form input[type="email"],
+        .uzum-form input[type="tel"],
+        .uzum-form input[type="number"],
+        .uzum-form select,
+        .uzum-form textarea {
             width: 100%;
-            padding: 13px 16px;
-            border-radius: var(--radius-md);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(255, 255, 255, 0.07);
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid #D5D8DF;
+            background: #FFFFFF;
             color: var(--text-primary);
             font-family: inherit;
-            font-size: 0.96rem;
+            font-size: 0.95rem;
             outline: none;
-            transition: all 0.25s ease;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        .glass-form select option {
-            background: #0f172a;
-            color: var(--text-primary);
+        .uzum-form input:focus,
+        .uzum-form select:focus,
+        .uzum-form textarea:focus {
+            border-color: var(--uzum-purple);
+            box-shadow: 0 0 0 3px rgba(112, 0, 255, 0.12);
         }
 
-        .glass-form input[type="file"] {
-            width: 100%;
-            padding: 10px 14px;
-            border-radius: var(--radius-md);
-            border: 1px dashed rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-secondary);
-            font-family: inherit;
-            font-size: 0.88rem;
-            cursor: pointer;
-        }
-
-        .glass-form input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--accent-1);
-            cursor: pointer;
-        }
-
-        .glass-form input:focus,
-        .glass-form select:focus,
-        .glass-form textarea:focus {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(125, 211, 252, 0.7);
-            box-shadow:
-                0 0 0 4px rgba(56, 189, 248, 0.16),
-                inset 0 1px 1px rgba(255, 255, 255, 0.2);
-        }
-
-        .glass-form .helptext {
-            font-size: 0.78rem;
+        .uzum-form .helptext {
+            font-size: 0.77rem;
             color: var(--text-muted);
-            line-height: 1.45;
+            line-height: 1.4;
         }
 
-        .glass-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            cursor: pointer;
-            text-decoration: none;
-            font-family: inherit;
-            font-size: 0.96rem;
-            font-weight: 600;
-            padding: 13px 22px;
-            border-radius: var(--radius-md);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            color: #ffffff;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.45), rgba(129, 140, 248, 0.5));
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow:
-                0 12px 28px rgba(56, 189, 248, 0.24),
-                inset 0 1px 1px rgba(255, 255, 255, 0.48);
-            transition: all 0.25s ease;
-        }
-
-        .glass-btn:hover {
-            transform: translateY(-2px);
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.6), rgba(129, 140, 248, 0.65));
-            box-shadow:
-                0 16px 34px rgba(56, 189, 248, 0.32),
-                inset 0 1px 1px rgba(255, 255, 255, 0.58);
-            color: #ffffff;
-        }
-
-        .glass-btn-secondary {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid var(--glass-border);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-        }
-
-        .glass-btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.16);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-        }
-
-        .glass-btn-danger {
-            background: rgba(244, 63, 94, 0.22);
-            border: 1px solid rgba(251, 113, 133, 0.45);
-            color: #ffe4e6;
-            box-shadow: 0 10px 24px rgba(244, 63, 94, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-        }
-
-        .glass-btn-danger:hover {
-            background: rgba(244, 63, 94, 0.38);
-            border-color: rgba(251, 113, 133, 0.7);
-            box-shadow: 0 14px 30px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-            color: #ffffff;
-        }
-
-        .glass-btn-sm {
-            padding: 9px 15px;
-            font-size: 0.86rem;
-            border-radius: 12px;
-        }
-
-        .btn-full {
-            width: 100%;
-            margin-top: 6px;
-        }
-
-        .auth-footer {
-            margin-top: 22px;
-            padding-top: 18px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            text-align: center;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .auth-footer a {
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .auth-footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* Error messages */
         .errorlist {
             list-style: none;
-            margin: 4px 0 10px;
-            padding: 10px 14px;
-            border-radius: 12px;
-            background: var(--danger-bg);
-            border: 1px solid var(--danger-border);
-            color: var(--danger-text);
-            font-size: 0.86rem;
+            margin: 4px 0 8px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--uzum-danger-soft);
+            border: 1px solid #FECDD3;
+            color: var(--uzum-danger);
+            font-size: 0.84rem;
             font-weight: 500;
         }
 
         .alert-error {
-            padding: 12px 16px;
-            margin-bottom: 18px;
-            border-radius: var(--radius-md);
-            background: var(--danger-bg);
-            border: 1px solid var(--danger-border);
-            color: var(--danger-text);
-            font-size: 0.9rem;
+            padding: 11px 14px;
+            margin-bottom: 16px;
+            border-radius: var(--radius-sm);
+            background: var(--uzum-danger-soft);
+            border: 1px solid #FECDD3;
+            color: var(--uzum-danger);
+            font-size: 0.88rem;
             font-weight: 500;
             text-align: center;
         }
 
-        /* Home Hero & Grid */
-        .hero-card {
-            padding: 46px 38px;
-            margin-bottom: 24px;
-            overflow: hidden;
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: var(--radius-pill);
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(125, 211, 252, 0.35);
-            color: #bae6fd;
-            font-size: 0.8rem;
-            font-weight: 600;
-            margin-bottom: 18px;
-        }
-
-        .hero-title {
-            font-size: clamp(2rem, 4vw, 2.85rem);
-            font-weight: 800;
-            line-height: 1.15;
-            margin-bottom: 14px;
-            background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #e9d5ff 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-desc {
-            font-size: 1.06rem;
-            max-width: 560px;
-            margin: 0 0 28px;
+        .auth-footer {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 0.9rem;
             color: var(--text-secondary);
         }
 
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .glass-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 18px;
-        }
-
-        .glass-mini-card {
-            padding: 24px;
-            border-radius: var(--radius-lg);
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
-            backdrop-filter: blur(20px) saturate(160%);
-            -webkit-backdrop-filter: blur(20px) saturate(160%);
-            border: 1px solid var(--glass-border-soft);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25);
-            transition: transform 0.25s ease, border-color 0.25s ease;
-        }
-
-        .glass-mini-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--glass-border);
-        }
-
-        .mini-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            margin-bottom: 14px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .glass-mini-card h3 {
-            font-size: 1.05rem;
-            margin-bottom: 8px;
-            color: var(--text-primary);
-        }
-
-        .glass-mini-card p {
-            margin: 0;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        /* Dashboard */
-        .dashboard-card {
-            padding: 36px;
-        }
-
-        .profile-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 18px;
-            padding-bottom: 26px;
-            margin-bottom: 26px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        .profile-identity {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-        }
-
-        .profile-avatar {
-            width: 64px;
-            height: 64px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #ffffff;
-            background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.55);
-        }
-
-        .profile-title {
-            margin: 0 0 4px;
-            font-size: 1.65rem;
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 14px;
-            border-radius: var(--radius-pill);
-            background: rgba(16, 185, 129, 0.16);
-            border: 1px solid rgba(52, 211, 153, 0.4);
-            color: #a7f3d0;
-            font-size: 0.84rem;
+        .auth-footer a {
             font-weight: 600;
         }
 
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #34d399;
-            box-shadow: 0 0 10px #34d399;
-        }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
         .info-tile {
-            padding: 18px 20px;
+            padding: 16px 18px;
             border-radius: var(--radius-md);
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
         }
 
         .info-label {
             display: block;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             font-weight: 600;
         }
 
         .info-value {
-            font-size: 1.02rem;
+            font-size: 0.98rem;
             font-weight: 600;
             color: var(--text-primary);
             word-break: break-word;
         }
 
-        .protected-note {
-            margin: 0;
-            padding: 14px 18px;
-            border-radius: var(--radius-md);
-            background: rgba(129, 140, 248, 0.12);
-            border: 1px solid rgba(129, 140, 248, 0.28);
-            color: #c7d2fe;
-            font-size: 0.92rem;
+        /* Footer */
+        .uzum-footer {
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            padding: 24px 0;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
         }
 
-        @media (max-width: 640px) {
-            .glass-nav {
-                border-radius: var(--radius-lg);
-                padding: 12px 14px;
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        @media (max-width: 720px) {
+            .header-main {
+                gap: 10px;
             }
-            .hero-card, .dashboard-card, .auth-wrapper {
-                padding: 26px 20px;
+            .search-form {
+                order: 10;
+                width: 100%;
+                flex-basis: 100%;
+            }
+            .auth-wrapper {
+                padding: 24px 18px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="liquid-canvas" aria-hidden="true">
-        <div class="liquid-orb orb-1"></div>
-        <div class="liquid-orb orb-2"></div>
-        <div class="liquid-orb orb-3"></div>
+    <div class="top-utility-bar">
+        <div class="container top-utility-inner">
+            <div class="top-utility-left">
+                <span class="utility-badge">📍 Shahar: <strong>Toshkent</strong></span>
+                <span>Topshirish punktlari</span>
+            </div>
+            <div class="top-utility-right">
+                <span>1 kunda bepul yetkazib berish</span>
+                {% if user.is_staff %}
+                    <a href="/admin/" style="font-weight:600;">Admin panel →</a>
+                {% endif %}
+            </div>
+        </div>
     </div>
 
-    <div class="page-shell">
-        <nav class="glass-nav">
-            <a href="{% url 'product_list' %}" class="nav-brand">
-                <span class="brand-dot">✦</span>
-                <span>Shop &amp; Auth</span>
+    <header class="uzum-header">
+        <div class="container header-main">
+            <a href="{% url 'product_list' %}" class="uzum-logo">
+                <span class="uzum-logo-mark">U</span>
+                <span>uzum <span class="uzum-logo-sub">market</span></span>
             </a>
 
-            <div class="nav-links">
-                <a href="{% url 'product_list' %}" class="nav-link">Mahsulotlar</a>
-                <a href="{% url 'product_create' %}" class="nav-link">+ Qo'shish</a>
+            <a href="{% url 'product_list' %}" class="catalog-btn">
+                ☰ Katalog
+            </a>
 
+            <form method="get" action="{% url 'product_list' %}" class="search-form" role="search">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ search_query|default:'' }}"
+                    class="search-input"
+                    placeholder="Mahsulotlar va turkumlar izlash"
+                    aria-label="Mahsulotlarni qidirish"
+                >
+                <button type="submit" class="search-submit" aria-label="Qidirish">🔍</button>
+            </form>
+
+            <nav class="header-actions" aria-label="Foydalanuvchi menyusi">
                 {% if user.is_authenticated %}
-                    <a href="{% url 'dashboard' %}" class="nav-link">Kabinet</a>
-                    <span class="nav-user-pill">Salom, <b>{{ user.username }}</b>!</span>
-
-                    <!-- Django 5+ da logout faqat POST bilan ishlaydi -->
+                    <a href="{% url 'profile' %}" class="nav-action-link">
+                        👤 {{ user.first_name|default:user.username }}
+                    </a>
                     <form method="post" action="{% url 'logout' %}" style="display:inline; margin:0;">
                         {% csrf_token %}
                         <button type="submit" class="nav-logout-btn">Chiqish</button>
                     </form>
                 {% else %}
-                    <a href="{% url 'login' %}" class="nav-link">Kirish</a>
-                    <a href="{% url 'register' %}" class="nav-link nav-link-cta">Ro'yxatdan o'tish</a>
+                    <a href="{% url 'login' %}" class="nav-action-link">🔑 Kirish</a>
+                    <a href="{% url 'register' %}" class="nav-action-link nav-action-primary">Ro'yxatdan o'tish</a>
                 {% endif %}
-            </div>
-        </nav>
+            </nav>
+        </div>
+    </header>
 
-        {% if messages %}
-            <div class="messages-stack">
-                {% for message in messages %}
-                    <div class="msg">✓ {{ message }}</div>
-                {% endfor %}
-            </div>
-        {% endif %}
+    <main class="main-content">
+        <div class="container">
+            {% if messages %}
+                <div class="messages-stack">
+                    {% for message in messages %}
+                        <div class="msg">✓ {{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
 
-        <main class="main-content">
             {% block content %}{% endblock %}
-        </main>
-    </div>
+        </div>
+    </main>
+
+    <footer class="uzum-footer">
+        <div class="container footer-inner">
+            <div>© 2026 Uzum Market uslubidagi katalog. Barcha mahsulotlar admin panel orqali boshqariladi.</div>
+            <div>Xavfsiz autentifikatsiya va shaxsiy kabinet</div>
+        </div>
+    </footer>
 </body>
 </html>

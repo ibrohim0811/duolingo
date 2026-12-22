@@ -1,23 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Kirish{% endblock %}
+{% block title %}Kirish — Uzum Market{% endblock %}
+
 {% block content %}
-    <section class="glass-panel auth-wrapper">
+    <section class="uzum-card auth-wrapper">
         <div class="auth-header">
             <div class="auth-icon">🔐</div>
             <h1>Tizimga kirish</h1>
-            <p class="auth-subtitle">Kabinetga kirish uchun ma'lumotlaringizni kiriting</p>
+            <p class="auth-subtitle">Shaxsiy kabinetga kirish uchun ma'lumotlaringizni kiriting</p>
         </div>
 
-        {% if form.errors %}
-            <div class="alert-error">Username yoki parol noto'g'ri.</div>
+        {% if form.non_field_errors %}
+            <div class="alert-error">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% elif form.errors %}
+            <div class="alert-error">Telefon raqam yoki parol noto'g'ri.</div>
         {% endif %}
 
-        <form method="post" class="glass-form">
+        <form method="post" class="uzum-form">
             {% csrf_token %}
-            {{ form.as_p }}
-            <!-- @login_required dan kelgan bo'lsa, shu sahifaga qaytaradi -->
+            <p>
+                <label for="{{ form.username.id_for_label }}">Telefon raqam (Username)</label>
+                {{ form.username }}
+            </p>
+            <p>
+                <label for="{{ form.password.id_for_label }}">Parol</label>
+                {{ form.password }}
+            </p>
             <input type="hidden" name="next" value="{{ next }}">
-            <button type="submit" class="glass-btn btn-full">Kirish</button>
+            <button type="submit" class="uzum-btn btn-full">Kirish</button>
         </form>
 
         <div class="auth-footer">
