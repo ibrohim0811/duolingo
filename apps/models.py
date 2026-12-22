@@ -34,7 +34,9 @@ class Product(models.Model):
     title = models.CharField(max_length=200)
     price = models.DecimalField(max_digits=12, decimal_places=2)
     is_active = models.BooleanField(default=True)
+    stock = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
+    specs = models.JSONField(default=dict, null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -60,3 +62,9 @@ class ProductImage(models.Model):
 
     def __str__(self) -> str:
         return f"{self.product.title} (#{self.pk})"
+
+
+class Cart(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="cart_product")
+    user = models.ForeignKey(Users, on_delete=models.CASCADE, related_name="cart_user")
+    count = models.PositiveIntegerField()

@@ -8,8 +8,8 @@ from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 
-from .forms import ProfileUpdateForm, RegisterForm
-from .models import Category, Product, ProductImage
+from .forms import ProfileUpdateForm, RegisterForm, AddToCartForm
+from .models import Category, Product, ProductImage, Cart
 
 LOGIN_MAX_ATTEMPTS = 5
 LOGIN_LOCKOUT_SECONDS = 300
@@ -167,3 +167,30 @@ def product_detail(request, pk: int):
             "monthly_installment": monthly_installment,
         },
     )
+
+
+from django.contrib.auth.decorators import login_required
+
+@login_required
+def add_to_cart(request):
+    if request.method == "POST":
+        form = AddToCartForm(request.POST)
+        if form.is_valid():
+            product = get_object_or_404(Product, id=form.cleaned_data["product_id"])
+            count = form.cleaned_data["count"]
+
+            # Mahsulot omborda yetarlimi (agar Product da stock bo'lsa)
+            if hasattr(product, "stock") and count > product.stock:
+                # messages.error(...)
+                return redirect(request.META.get("HTTP_REFERER", "/"))
+
+            cart_item, created = Cart.objects.get_or_create(
+                user=request.user,
+                product=product,
+                defaults={"count": count},
+            )
+            if not created:
+                cart_item.count += count
+                cart_item.save()
+
+    return redirect("cart_detail")

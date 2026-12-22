@@ -87,3 +87,17 @@ class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = Users
         fields = ["first_name", "last_name", "email"]
+
+
+
+class AddToCartForm(forms.Form):
+    product_id = forms.IntegerField(widget=forms.HiddenInput())
+    count = forms.IntegerField(
+        min_value=1,
+        max_value=99,
+        initial=1,
+        widget=forms.NumberInput(attrs={
+            "class": "form-control w-20 text-center",
+            "min": 1,
+        }),
+    )
